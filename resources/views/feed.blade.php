@@ -6,7 +6,7 @@
   <subtitle>Ideas and musings about software and web application development.</subtitle>
   <link href="https://stagerightlabs.com/feed" rel="self" />
   <link href="https://stagerightlabs.com" />
-  <updated>{{ now()->toAtomString() }}</updated>
+  <updated>{{ $updated->format(DATE_ATOM) }}</updated>
 
   <author>
     <name>Ryan C. Durham</name>
