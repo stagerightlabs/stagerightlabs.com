@@ -11,118 +11,88 @@ use PHPUnit\Framework\Attributes\Test;
 
 class LibrarianTest extends TestCase
 {
-    public function setUp(): void
+    private function librarian(): Librarian
     {
-        parent::setUp();
-
-        if (!file_exists(__DIR__.'/../../stubs/dist')) {
-            mkdir(__DIR__.'/../../stubs/dist');
-        }
-    }
-
-    public function tearDown(): void
-    {
-        parent::tearDown();
-
-        // Clean up the stubs/dist folder
-        foreach (glob(__DIR__.'/../../stubs/dist/*') as $file) {
-            if (is_file($file)) {
-                unlink($file);
-            }
-        }
+        return new Librarian(
+            __DIR__.'/../../stubs/folder',
+            __DIR__.'/../../stubs/dist',
+            app()->make('files')
+        );
     }
 
     #[Test]
-    public function it_can_generate_an_index()
+    public function it_can_generate_an_index(): void
     {
-        $fs = app()->make('files');
-        $librarian = new Librarian(realpath(__DIR__.'/../../stubs/folder'), realpath(__DIR__.'/../../stubs/dist'), $fs);
-        $expected = json_decode(file_get_contents(__DIR__.'/../../stubs/expected.json'));
+        $index = $this->librarian()->reindex();
 
-        $index = $librarian->reindex();
-
-        $this->assertEquals('2024-01-01', $index->posts()[0]->date);
-        $this->assertEquals('Dr. Jekyll and Mr. Hyde', $index->posts()[0]->series);
-        $this->assertEquals(1, $index->posts()[0]->episode);
-        $this->assertStringEndsWith('tests/stubs/folder/chapter-1.md', $index->posts(0)->source);
         $this->assertCount(3, $index->posts());
+        $this->assertEquals('2024-01-01', $index->posts(0)->date);
+        $this->assertEquals('Dr. Jekyll and Mr. Hyde', $index->posts(0)->series);
+        $this->assertEquals(1, $index->posts(0)->episode);
+        $this->assertStringEndsWith('tests/stubs/folder/chapter-1.md', $index->posts(0)->source);
     }
 
     #[Test]
-    public function it_can_return_an_index()
+    public function it_can_return_an_index(): void
     {
-        $fs = app()->make('files');
-        $librarian = new Librarian(realpath(__DIR__.'/../../stubs/folder'), realpath(__DIR__.'/../../stubs/dist'), $fs);
-
-        $indexA = $librarian->index();
-        $indexB = $librarian->index();
-
-        $this->assertInstanceOf(Index::class, $indexA);
-        $this->assertInstanceOf(Index::class, $indexB);
+        $this->assertInstanceOf(Index::class, $this->librarian()->index());
     }
 
     #[Test]
-    public function it_can_prepare_html()
+    public function it_can_prepare_html(): void
     {
-        $fs = app()->make('files');
-        $librarian = new Librarian(realpath(__DIR__.'/../../stubs/folder'), realpath(__DIR__.'/../../stubs/dist'), $fs);
-
-        $html = $librarian->prepare('story-of-the-door');
+        $html = $this->librarian()->prepare('story-of-the-door');
 
         $this->assertStringContainsString('Story of the Door</h1>', $html);
     }
 
     #[Test]
-    public function an_invalid_key_returns_no_html()
+    public function an_invalid_key_returns_no_html(): void
     {
-        $fs = app()->make('files');
-        $librarian = new Librarian(realpath(__DIR__.'/../../stubs/folder'), realpath(__DIR__.'/../../stubs/dist'), $fs);
-
-        $this->assertNull($librarian->prepare('invalid'));
+        $this->assertNull($this->librarian()->prepare('invalid'));
     }
 
     #[Test]
-    public function it_can_return_prepared_html()
+    public function it_can_return_prepared_html(): void
     {
-        $fs = app()->make('files');
-        $librarian = new Librarian(realpath(__DIR__.'/../../stubs/folder'), realpath(__DIR__.'/../../stubs/dist'), $fs);
+        $librarian = $this->librarian();
 
-        $first = $librarian->fetch('story-of-the-door');
-        $second = $librarian->fetch('story-of-the-door');
-
-        $this->assertEquals($first, $second);
+        $this->assertEquals(
+            $librarian->fetch('story-of-the-door'),
+            $librarian->fetch('story-of-the-door')
+        );
     }
 
     #[Test]
-    public function it_can_prepare_an_rss_feed()
+    public function it_can_prepare_an_atom_feed(): void
     {
-        $fs = app()->make('files');
-        $librarian = new Librarian(realpath(__DIR__.'/../../stubs/folder'), realpath(__DIR__.'/../../stubs/dist'), $fs);
+        $librarian = $this->librarian();
 
-        $feedA = $librarian->feed();
-        $feedB = $librarian->feed();
+        $feed = $librarian->feed();
 
-        $this->assertStringContainsString('<feed xmlns="http://www.w3.org/2005/Atom">', $feedA);
-        $this->assertStringContainsString('<link href="https://stagerightlabs.com/feed" rel="self" />', $feedA);
-        $this->assertStringContainsString('<feed xmlns="http://www.w3.org/2005/Atom">', $feedB);
-        $this->assertStringContainsString('<link href="https://stagerightlabs.com/feed" rel="self" />', $feedB);
-        $this->assertEquals($feedA, $feedB);
+        $this->assertStringContainsString('<feed xmlns="http://www.w3.org/2005/Atom">', $feed);
+        $this->assertStringContainsString('<link href="https://stagerightlabs.com/feed" rel="self" />', $feed);
+        $this->assertEquals($feed, $librarian->feed());
+
+        // The feed-level updated time is the newest post's date
+        $this->assertMatchesRegularExpression(
+            '#<link href="https://stagerightlabs.com" />\s*<updated>2024-02-01T00:00:00\+00:00</updated>#',
+            $feed
+        );
     }
 
     #[Test]
-    public function it_can_prepare_a_sitemap_feed()
+    public function it_can_prepare_a_sitemap(): void
     {
-        $fs = app()->make('files');
-        $librarian = new Librarian(realpath(__DIR__.'/../../stubs/folder'), realpath(__DIR__.'/../../stubs/dist'), $fs);
+        $librarian = $this->librarian();
 
-        $feedA = $librarian->siteMap();
-        $feedB = $librarian->siteMap();
+        $sitemap = $librarian->siteMap();
 
-        $this->assertStringContainsString('<?xml version="1.0" encoding="UTF-8"?>', $feedA);
-        $this->assertStringContainsString('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"', $feedA);
-        $this->assertStringContainsString('<loc>http://stagerightlabs.test/blog/search-for-mr-hyde</loc>', $feedA);
-        $this->assertStringContainsString('<lastmod>2024-02-01</lastmod>', $feedB);
-        $this->assertStringContainsString('<changefreq>monthly</changefreq>', $feedB);
-        $this->assertEquals($feedA, $feedB);
+        $this->assertStringContainsString('<?xml version="1.0" encoding="UTF-8"?>', $sitemap);
+        $this->assertStringContainsString('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"', $sitemap);
+        $this->assertStringContainsString('<loc>http://stagerightlabs.test/blog/search-for-mr-hyde</loc>', $sitemap);
+        $this->assertStringContainsString('<lastmod>2024-02-01</lastmod>', $sitemap);
+        $this->assertStringContainsString('<changefreq>monthly</changefreq>', $sitemap);
+        $this->assertEquals($sitemap, $librarian->siteMap());
     }
 }

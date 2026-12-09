@@ -96,8 +96,14 @@ final class Librarian
      */
     public function feed(): string
     {
+        $documents = $this->published();
+
+        // The feed was last updated when its newest post was published
+        $updated = $documents->max(fn (Document $document) => $document->date)
+            ?? new \DateTimeImmutable();
+
         // Render the posts as XML
-        return view('feed', ['documents' => $this->published()])->render();
+        return view('feed', ['documents' => $documents, 'updated' => $updated])->render();
     }
 
     /**
