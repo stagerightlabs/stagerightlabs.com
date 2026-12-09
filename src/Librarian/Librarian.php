@@ -85,7 +85,6 @@ final class Librarian
         });
 
         // Deserialize and return
-        /** @phpstan-ignore argument.type */
         return new Index($index->values()->toArray());
     }
 
