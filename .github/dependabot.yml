@@ -7,6 +7,8 @@ updates:
     groups:
       composer-minor-patch:
         update-types: [minor, patch]
+      composer-major:
+        update-types: [major]
 
   - package-ecosystem: npm
     directory: /
@@ -15,6 +17,8 @@ updates:
     groups:
       npm-minor-patch:
         update-types: [minor, patch]
+      npm-major:
+        update-types: [major]
 
   - package-ecosystem: github-actions
     directory: /
@@ -23,3 +27,5 @@ updates:
     groups:
       actions-minor-patch:
         update-types: [minor, patch]
+      actions-major:
+        update-types: [major]
