@@ -16,7 +16,7 @@
         "tempest/highlight": "^2.11"
     },
     "require-dev": {
-        "barryvdh/laravel-debugbar": "^3.5",
+        "barryvdh/laravel-debugbar": "^4.4",
         "fakerphp/faker": "^1.9.1",
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.2",
