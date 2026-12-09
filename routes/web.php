@@ -22,15 +22,14 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', HomeController::class)->name('home');
-Route::redirect('/blog', '/');
+Route::redirect('/blog', '/', 301);
 Route::get('blog/{slug}', ArticleController::class)->name('article');
 Route::get('about', PageController::class)->name('about');
-Route::get('decks', PageController::class)->name('decks');
 Route::get('resume', PageController::class)->name('resume');
 Route::get('projects', PageController::class)->name('projects');
 Route::get('decks', PageController::class)->name('decks.index');
 Route::get('decks/{slug}', DeckController::class)->name('decks.show');
-Route::redirect('blog.rss', 'feed');
+Route::redirect('blog.rss', 'feed', 301);
 Route::get('feed', FeedController::class)->name('feed');
 Route::get('sitemap.xml', SiteMapController::class)->name('sitemap');
 
