@@ -28,8 +28,8 @@ class PurgeCommand extends Command
      */
     public function handle(): int
     {
-        $apiToken = env('CLOUDFLARE_API_TOKEN');
-        $zoneId = env('CLOUDFLARE_ZONE_ID');
+        $apiToken = config('services.cloudflare.api_token');
+        $zoneId = config('services.cloudflare.zone_id');
 
         if (empty($apiToken) || empty($zoneId)) {
             $this->error('Cloudflare API credentials not configured. Please set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ZONE_ID environment variables.');

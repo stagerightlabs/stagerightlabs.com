@@ -61,7 +61,7 @@ class SetSecurityHeaders
         // Cache Control Headers for Cloudflare
         // Use s-maxage for CDN caching (Cloudflare) and max-age for browser caching
         // Uniform 1-day cache for all blog content
-        if ($response instanceof Response && $response->getContent()) {
+        if ($response->getContent()) {
             $content = $response->getContent();
             $etag = md5($content);
 
