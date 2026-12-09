@@ -14,6 +14,7 @@ PHP runs only inside Docker (there is no host `php`). Use the `./ops.sh` wrapper
 - `./ops.sh art <command>` — artisan (e.g. `./ops.sh art make:article my-slug`, `./ops.sh art purge`)
 - `./ops.sh composer <args>` — composer in the `php` container
 - `./ops.sh pnpm <args>` — pnpm in the `node` container (`pnpm dev`, `pnpm build`, `pnpm format`)
+- `./ops.sh rebuild [service...]` — rebuild images from fresh base images (`--pull --no-cache`) and recreate their containers. Compose never rebuilds an existing image by itself, so run this after any change under `docker/`
 - `./ops.sh exec php vendor/bin/phpunit` — all tests (CI runs it with `--exclude-group skip`)
 - `./ops.sh exec php vendor/bin/phpunit --filter it_can_read_front_matter` or pass a file path — single test
 - `./ops.sh exec php vendor/bin/pint` — PHP formatting (CI runs this; `declare(strict_types=1)` is enforced)
