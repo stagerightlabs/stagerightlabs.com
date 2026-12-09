@@ -36,6 +36,12 @@ if [ $# -gt 0 ];then
             node \
             pnpm "$@"
 
+    # Rebuild images from fresh base images and recreate their containers
+    elif [ "$1" == "rebuild" ]; then
+        shift 1
+        $COMPOSE build --pull --no-cache "$@" && \
+            $COMPOSE up -d --force-recreate "$@"
+
     # Else, pass through to docker compose
     else
         $COMPOSE "$@"
