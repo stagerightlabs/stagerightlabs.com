@@ -19,12 +19,12 @@ One of the great benefits of Docker is its flexibilty. I started out with the Ki
 
 ## Bash Function
 
-Now that you have identified the container you want to use, add this function to your bash config:
+Now that you have identified the container you want to use, add this function to your bash config (or ~/.zsh on Mac):
 
 ```bash
 php8.3() {
     docker run -it --rm \
-    -u 1000 \
+    -u $(id -u) \
     -e COMPOSER_HOME=/home/www-data/.config/composer \
     -v $(pwd):/var/www \
     -w /var/www \
@@ -36,7 +36,7 @@ php8.3() {
 You can name the function whatever you would like. Let's run down the parameters:
 
 1. `docker run -it --rm`: This tells docker that you want to run a container with an interactive shell and then automatically shut it down when the command is finsished.
-2. `-u 1000`: This sets the user id for the container session. If your host machine is running linux this will allow you to avoid problems with permissions on files created in the image. The number should match your user id on the host machine. On Ubuntu the default user is UID 1000.
+2. `-u $(id -u)`: The "u" flag sets the user id for the container session. If your host machine is running a variant of linux this will allow you to avoid problems with permissions on files created in the image. The number should match your user id on the host machine. On Ubuntu the default user is UID 1000; on macOS the default user is UID 501.
 3. `-e COMPOSER_HOME=/home/www-data/.config/composer`: This sets an environment variable in the container that tells Composer to use a custom home folder; in this case the UID user, aka "www-data" in this image. This ensures that all of Composer's cache files will be owned by the UID 1000 user to avoid more file permissions issues.
 4. `-v $(pwd):/var/www`: This mounts the current working director on the host machine as a volume in Docker at the `/var/www` location.
 5. `-w /var/www`: This sets `/var/www` as the current working directory for the container.
@@ -80,8 +80,31 @@ This idea works with many different tools. I find it to be a very handy way to u
 
 ```sh
 node20() {
-    docker run -it --rm -u 1000 -v $(pwd):/src node:20-alpine /bin/sh -c "cd /src; ${*:-sh}"
+    docker run -it --rm -u $(id -u) -v $(pwd):/src node:20-alpine /bin/sh -c "cd /src; ${*:-sh}"
 }
 ```
 
+## Port Conflicts
+
+If you are prevented from using this script due to existing port conflicts you can use `lsof` to determine which process is conflicting:
+
+```sh
+~ $ lsof -i :8000
+```
+
 It may take a bit of work to dial in the configuration for the image you are using, but the payoff will be worth it.
+
+## Image Variants
+
+My php-test-runner images come in both AMD and ARM variants; you shouldn't see any compatibility issues on your local hardwar. You can inspect images with `imagetools`
+
+```sh
+docker buildx imagetools inspect stagerightlabs/php-test-runner:8.4
+```
+
+This will show you a list of available variants for the image, as well as other metadata.
+
+
+#### Changelog
+
+- Updated 2026-12-18 with edits that should make the code snippets more compatible with macOS.  Many thanks to Fernando from [DevsDream](https://devsdream.com/?src=explee) for reaching out and suggesting some tweaks. 
