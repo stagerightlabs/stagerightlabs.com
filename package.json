@@ -9,9 +9,9 @@
     "devDependencies": {
         "@tailwindcss/typography": "^0.5.15",
         "@tailwindcss/vite": "^4.3.5",
-        "laravel-vite-plugin": "^3.0",
-        "postcss": "^8.5.34",
-        "prettier": "^3.10.2",
+        "laravel-vite-plugin": "^3.2",
+        "postcss": "^8.5.35",
+        "prettier": "^3.10.3",
         "prettier-plugin-blade": "^3",
         "prettier-plugin-tailwindcss": "^0.8.1",
         "tailwindcss": "^4.3.5",
